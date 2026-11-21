@@ -109,6 +109,34 @@ final class NacionalDpsTest extends TestCase
         $this->assertXsdValid($xml);
     }
 
+    public function testDeducaoPorValorSaiEntreDescontoETribEValidaXsd(): void
+    {
+        $rps = $this->makeRpsBase();
+        $rps->vDescIncond(5.00);
+        $rps->vDedRed(40.00);
+        $rps->gerarId();
+
+        $xml = RenderRps::render($rps);
+        $this->assertXsdValid($xml);
+        $this->assertStringContainsString('<vDedRed><vDR>40.00</vDR></vDedRed>', $xml);
+        $this->assertLessThan(strpos($xml, '<vDedRed>'), strpos($xml, '<vDescCondIncond>'));
+        $this->assertLessThan(strpos($xml, '<trib>'), strpos($xml, '<vDedRed>'));
+    }
+
+    public function testDeducaoZeroNaoGeraOGrupo(): void
+    {
+        $rps = $this->makeRpsBase();
+        $rps->vDedRed(0.0);
+
+        $this->assertStringNotContainsString('vDedRed', RenderRps::render($rps));
+    }
+
+    public function testDeducaoNegativaELancada(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new Rps())->vDedRed(-1.0);
+    }
+
     public function testRenderRootElementTemVersao101(): void
     {
         $rps = $this->makeRpsBase();

@@ -226,6 +226,13 @@ class RenderRps
             }
         }
 
+        // vDedRed (opcional) — dedução/redução da BC do ISSQN por valor monetário
+        if ($rps->infVDR !== null) {
+            $vDedRed = $dom->createElement('vDedRed');
+            $dom->appChild($valores, $vDedRed, 'Adicionando vDedRed');
+            $dom->addChild($vDedRed, 'vDR', number_format($rps->infVDR, 2, '.', ''), true, 'Valor de dedução/redução da BC do ISSQN', false);
+        }
+
         // trib (obrigatório)
         $trib = $dom->createElement('trib');
         $dom->appChild($valores, $trib, 'Adicionando trib');

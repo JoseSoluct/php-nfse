@@ -222,6 +222,14 @@ class Rps extends RpsBase
     /** @var float|null Desconto condicionado (R$) */
     public $infVDescCond = null;
 
+    /**
+     * Dedução/redução da base de cálculo do ISSQN por valor monetário (vDedRed/vDR, R$).
+     * Só vale com tribISSQN = 1 (regra E0435 do ADN).
+     *
+     * @var float|null
+     */
+    public $infVDR = null;
+
     /** @var int Tributação ISSQN: 1=Tributável, 2=Imunidade, 3=Exportação, 4=Não incidência */
     public $infTribISSQN = self::TRIB_ISSQN_TRIBUTAVEL;
 
@@ -720,6 +728,18 @@ class Rps extends RpsBase
         if ($value > 0) {
             $this->infVDescIncond = round($value, 2);
         }
+    }
+
+    /**
+     * Dedução/redução da BC do ISSQN por valor monetário (vDedRed/vDR). Opcional;
+     * valor zero não gera o grupo. Vai logo depois de vDescCondIncond (ordem do XSD v1.01).
+     */
+    public function vDedRed(float $value): void
+    {
+        if ($value < 0) {
+            throw new InvalidArgumentException("vDR deve ser >= 0. Informado: '$value'");
+        }
+        $this->infVDR = $value > 0 ? round($value, 2) : null;
     }
 
     public function vDescCond(float $value): void
