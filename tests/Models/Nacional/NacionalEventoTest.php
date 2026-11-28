@@ -154,6 +154,29 @@ final class NacionalEventoTest extends TestCase
         (new Evento())->autor(Evento::AUTOR_CNPJ, '123');
     }
 
+    public function testAutorAceitaCnpjAlfanumerico(): void
+    {
+        $ev = $this->makeEventoBase();
+        $ev->autor(Evento::AUTOR_CNPJ, 'AB12CD34000155');
+        $ev->cancelamento(Evento::JUST_CANC_ERRO_EMISSAO, 'Erro no valor do servico prestado');
+        $ev->gerarId();
+
+        $this->assertSame('AB12CD34000155', $ev->infAutorDoc);
+        $this->assertStringContainsString('<CNPJAutor>AB12CD34000155</CNPJAutor>', RenderEvento::render($ev));
+    }
+
+    public function testAutorCnpjRejeitaLetraMinusculaOuTamanhoErrado(): void
+    {
+        foreach (['ab12cd34000155', 'AB12CD3400015', 'AB12CD340001AA'] as $invalido) {
+            try {
+                (new Evento())->autor(Evento::AUTOR_CNPJ, $invalido);
+                $this->fail("Documento '$invalido' deveria ser recusado.");
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testAssinaturaSha256EmInfPedReg(): void
     {
         $cert = $this->loadTestCertificate();

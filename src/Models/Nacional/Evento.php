@@ -135,9 +135,13 @@ class Evento
         if (!in_array($tipo, [self::AUTOR_CPF, self::AUTOR_CNPJ], true)) {
             throw new InvalidArgumentException("Tipo de autor inválido: '$tipo'");
         }
-        $expected = $tipo === self::AUTOR_CNPJ ? 14 : 11;
-        if (!Validator::digit()->length($expected, $expected)->validate($cnpjcpf)) {
-            throw new InvalidArgumentException("Documento do autor deve ter $expected dígitos.");
+        if ($tipo === self::AUTOR_CNPJ) {
+            // CNPJ alfanumérico (IN RFB 2.229/2024): 12 posições [0-9A-Z] + 2 dígitos verificadores.
+            if (!preg_match('/^[0-9A-Z]{12}[0-9]{2}$/', $cnpjcpf)) {
+                throw new InvalidArgumentException('Documento do autor deve ter 14 posições (CNPJ numérico ou alfanumérico).');
+            }
+        } elseif (!Validator::digit()->length(11, 11)->validate($cnpjcpf)) {
+            throw new InvalidArgumentException('Documento do autor deve ter 11 dígitos.');
         }
         $this->infAutorTipo = $tipo;
         $this->infAutorDoc = $cnpjcpf;
