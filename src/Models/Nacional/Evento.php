@@ -313,7 +313,7 @@ class Evento
 
     private function validarXMotivo(string $xMotivo): void
     {
-        $len = strlen(trim($xMotivo));
+        $len = mb_strlen(trim($xMotivo));
         if ($len < 15 || $len > 255) {
             throw new InvalidArgumentException("xMotivo deve ter entre 15 e 255 caracteres. Recebido: $len");
         }

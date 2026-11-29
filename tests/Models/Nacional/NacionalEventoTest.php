@@ -67,6 +67,22 @@ final class NacionalEventoTest extends TestCase
         $ev->cancelamento('7', 'Motivo com mais de quinze caracteres');
     }
 
+    public function testXMotivoContaCaracteresENaoBytes(): void
+    {
+        $ev = new Evento();
+
+        try {
+            $ev->cancelamento(Evento::JUST_CANC_ERRO_EMISSAO, 'Emissão errada');
+            $this->fail('"Emissão errada" tem 14 caracteres (15 bytes) e deve ser recusado.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('Recebido: 14', $e->getMessage());
+        }
+
+        $ev->cancelamento(Evento::JUST_CANC_ERRO_EMISSAO, 'Emissão errada!!');
+        $ev->cancelamento(Evento::JUST_CANC_ERRO_EMISSAO, str_repeat('ã', 255));
+        $this->addToAssertionCount(2);
+    }
+
     public function testCancelamentoExigeXMotivoMinimo15(): void
     {
         $this->expectException(InvalidArgumentException::class);
